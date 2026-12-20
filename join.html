@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join your coach on KADO</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Join your coach on KADO">
+<meta property="og:description" content="Tap to open KADO with your coach's code ready.">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color: #1F1A15; background: #FBF8F2; display: flex; justify-content: center; padding: 28px 16px 64px; }
+  main { width: 100%; max-width: 420px; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-weight: 800; font-size: 20px; }
+  .dot { width: 28px; height: 28px; border-radius: 999px; background: #2E5C44; }
+  .card { background: #fff; border: 1px solid #ECE4D8; border-radius: 18px; padding: 22px 20px; }
+  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.3px; }
+  .muted { color: #6E6660; font-size: 15px; margin: 0 0 18px; }
+  .btn { display: block; width: 100%; text-align: center; padding: 15px; border-radius: 14px; border: 0;
+         font-size: 17px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .go { background: #2E5C44; color: #fff; }
+  .get { background: transparent; color: #2E5C44; border: 1.5px solid #2E5C44; margin-top: 10px; }
+  .hint { font-size: 14px; color: #6E6660; margin: 14px 0 0; text-align: center; }
+  .code { margin-top: 20px; padding-top: 16px; border-top: 1px solid #ECE4D8; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .code small { display: block; font-size: 13px; color: #6E6660; }
+  .code b { font-size: 22px; letter-spacing: 3px; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .copy { background: rgba(127,127,127,.12); color: inherit; border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .hidden { display: none; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #14120F; color: #F2EDE5; }
+    .card { background: #1E1B17; border-color: #2E2A24; }
+    .code { border-color: #2E2A24; }
+    .get { color: #8FC9A8; border-color: #8FC9A8; }
+    .muted, .hint, .code small { color: #A89F96; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="dot"></span>KADO</div>
+  <div class="card">
+    <h1 id="title">Join your coach on KADO</h1>
+    <p class="muted" id="body">Your coach sees what you eat and helps you reach your goal. You choose what they can see.</p>
+    <a class="btn go" id="open" href="#">Open KADO</a>
+    <a class="btn get" id="get" href="https://apps.apple.com/app/id6789898301">Get KADO</a>
+    <p class="hint" id="hint">Just installed it? Come back here and tap Open KADO.</p>
+    <div class="code hidden" id="codeRow">
+      <div><small id="codeLabel">Your code</small><b id="code"></b></div>
+      <button class="copy" id="copy" type="button">Copy</button>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = (q.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  var gym = (q.get('g') || '').slice(0, 60);
+  var ar = (q.get('l') || navigator.language || '').toLowerCase().indexOf('ar') === 0;
+  var android = /android/i.test(navigator.userAgent);
+  var T = ar ? {
+    title: gym ? 'انضمام إلى ' + gym + ' في كادو' : 'انضمام إلى مدربك في كادو',
+    titleNoGym: 'انضمام إلى مدربك في كادو',
+    body: 'المدرب يتابع أكلك ويساعدك توصل لهدفك. وإنت تختار شو يشوف.',
+    open: 'فتح كادو', get: 'تحميل كادو',
+    hint: 'توك نزّلته؟ ارجع هني واضغط «فتح كادو».',
+    codeLabel: 'الكود', copy: 'نسخ', copied: 'تم النسخ'
+  } : {
+    title: gym ? 'Join ' + gym + ' on KADO' : 'Join your coach on KADO',
+    body: 'Your coach sees what you eat and helps you reach your goal. You choose what they can see.',
+    open: 'Open KADO', get: 'Get KADO',
+    hint: 'Just installed it? Come back here and tap Open KADO.',
+    codeLabel: 'Your code', copy: 'Copy', copied: 'Copied'
+  };
+  if (ar) { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+  function set(id, text) { document.getElementById(id).textContent = text; }
+  set('title', T.title); document.title = T.title;
+  set('body', T.body); set('open', T.open); set('get', T.get); set('hint', T.hint);
+  set('codeLabel', T.codeLabel); set('copy', T.copy);
+  document.getElementById('get').href = android
+    ? 'https://play.google.com/store/apps/details?id=ae.kado.app'
+    : 'https://apps.apple.com/app/id6789898301';
+  document.getElementById('open').href = 'helthy://coach/join' + (code ? '?code=' + encodeURIComponent(code) : '');
+  if (code) {
+    document.getElementById('codeRow').classList.remove('hidden');
+    set('code', code.length === 8 ? code.slice(0, 4) + ' ' + code.slice(4) : code);
+    document.getElementById('copy').addEventListener('click', function () {
+      var done = function () { set('copy', T.copied); };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
